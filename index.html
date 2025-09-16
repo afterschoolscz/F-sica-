@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos Mentales de Física</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-icon {
+            font-size: 2rem;
+        }
+
+        .question {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+
+        .check-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(238, 90, 36, 0.4);
+        }
+
+        .check-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(68, 160, 141, 0.4);
+        }
+
+        .explanation {
+            background: #e8f5e8;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .score-board {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .score {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .score-text {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Juegos Mentales de Física</h1>
+            <p>Pon a prueba tus conocimientos con estos desafíos interactivos</p>
+        </div>
+
+        <div class="games-grid" id="gamesGrid">
+            <!-- Los juegos se generarán dinámicamente -->
+        </div>
+
+        <div class="score-board">
+            <div class="score" id="scoreDisplay">0/0</div>
+            <div class="score-text">Respuestas correctas</div>
+            <button class="reset-btn" onclick="resetAllGames()">🔄 Reiniciar Todos los Juegos</button>
+        </div>
+    </div>
+
+    <script>
+        const physicsGames = [
+            {
+                id: 1,
+                icon: "🚗",
+                title: "Velocidad y Distancia",
+                question: "Un auto viaja a 60 km/h durante 2 horas. ¿Qué distancia recorre?",
+                options: ["100 km", "120 km", "140 km", "160 km"],
+                correct: 1,
+                explanation: "Distancia = Velocidad × Tiempo. 60 km/h × 2 h = 120 km. ¡Recuerda siempre verificar las unidades!"
+            },
+            {
+                id: 2,
+                icon: "⚖️",
+                title: "Fuerza y Masa",
+                question: "Si un objeto de 10 kg tiene una aceleración de 5 m/s², ¿cuál es la fuerza aplicada?",
+                options: ["25 N", "50 N", "75 N", "100 N"],
+                correct: 1,
+                explanation: "Usando F = ma: F = 10 kg × 5 m/s² = 50 N. La segunda ley de Newton en acción."
+            },
+            {
+                id: 3,
+                icon: "🌍",
+                title: "Gravedad Terrestre",
+                question: "¿Cuál es aproximadamente la aceleración de la gravedad en la Tierra?",
+                options: ["8.8 m/s²", "9.8 m/s²", "10.8 m/s²", "11.8 m/s²"],
+                correct: 1,
+                explanation: "La aceleración gravitacional terrestre es aproximadamente 9.8 m/s². Este valor es fundamental en muchos cálculos de física."
+            },
+            {
+                id: 4,
+                icon: "💡",
+                title: "Energía Cinética",
+                question: "¿Qué le sucede a la energía cinética si duplicas la velocidad de un objeto?",
+                options: ["Se duplica", "Se triplica", "Se cuaduplica", "Permanece igual"],
+                correct: 2,
+                explanation: "La energía cinética es Ec = ½mv². Si v se duplica, v² se cuaduplica, por lo que la energía cinética se cuaduplica."
+            },
+            {
+                id: 5,
+                icon: "🔊",
+                title: "Velocidad del Sonido",
+                question: "¿Aproximadamente a qué velocidad viaja el sonido en el aire a temperatura ambiente?",
+                options: ["240 m/s", "340 m/s", "440 m/s", "540 m/s"],
+                correct: 1,
+                explanation: "El sonido viaja a aproximadamente 340 m/s en el aire a 20°C. Esta velocidad varía con la temperatura y el medio."
+            },
+            {
+                id: 6,
+                icon: "🌡️",
+                title: "Temperatura Absoluta",
+                question: "¿Cuál es la temperatura del cero absoluto en grados Celsius?",
+                options: ["-273°C", "-373°C", "-173°C", "-473°C"],
+                correct: 0,
+                explanation: "El cero absoluto es -273.15°C (o 0 K). Es la temperatura más baja posible, donde cesa todo movimiento molecular."
+            }
+        ];
+
+        let totalCorrect = 0;
+        let totalAnswered = 0;
+
+        function createGameCard(game) {
+            return `
+                <div class="game-card" data-game-id="${game.id}">
+                    <div class="game-title">
+                        <span class="game-icon">${game.icon}</span>
+                        ${game.title}
+                    </div>
+                    <div class="question">${game.question}</div>
+                    <div class="options">
+                        ${game.options.map((option, index) => 
+                            `<div class="option" onclick="selectOption(${game.id}, ${index})" data-option="${index}">
+                                ${option}
+                            </div>`
+                        ).join('')}
+                    </div>
+                    <button class="check-btn" onclick="checkAnswer(${game.id})" disabled>Verificar Respuesta</button>
+                    <button class="next-btn" onclick="nextQuestion(${game.id})">Siguiente Pregunta</button>
+                    <div class="explanation">${game.explanation}</div>
+                </div>
+            `;
+        }
+
+        function selectOption(gameId, optionIndex) {
+            const gameCard = document.querySelector(`[data-game-id="${gameId}"]`);
+            const options = gameCard.querySelectorAll('.option');
+            const checkBtn = gameCard.querySelector('.check-btn');
+            
+            // Remover selección previa
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Seleccionar nueva opción
+            options[optionIndex].classList.add('selected');
+            gameCard.dataset.selectedOption = optionIndex;
+            
+            // Habilitar botón de verificar
+            checkBtn.disabled = false;
+        }
+
+        function checkAnswer(gameId) {
+            const game = physicsGames.find(g => g.id === gameId);
+            const gameCard = document.querySelector(`[data-game-id="${gameId}"]`);
+            const selectedOption = parseInt(gameCard.dataset.selectedOption);
+            const options = gameCard.querySelectorAll('.option');
+            const checkBtn = gameCard.querySelector('.check-btn');
+            const nextBtn = gameCard.querySelector('.next-btn');
+            const explanation = gameCard.querySelector('.explanation');
+            
+            // Deshabilitar todas las opciones
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            // Mostrar respuesta correcta e incorrecta
+            options[game.correct].classList.add('correct');
+            if (selectedOption !== game.correct) {
+                options[selectedOption].classList.add('incorrect');
+            }
+            
+            // Actualizar puntuación
+            totalAnswered++;
+            if (selectedOption === game.correct) {
+                totalCorrect++;
+            }
+            
+            // Mostrar explicación
+            explanation.style.display = 'block';
+            
+            // Cambiar botones
+            checkBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+            
+            updateScore();
+        }
+
+        function nextQuestion(gameId) {
+            const gameCard = document.querySelector(`[data-game-id="${gameId}"]`);
+            const options = gameCard.querySelectorAll('.option');
+            const checkBtn = gameCard.querySelector('.check-btn');
+            const nextBtn = gameCard.querySelector('.next-btn');
+            const explanation = gameCard.querySelector('.explanation');
+            
+            // Generar nueva pregunta del mismo tema
+            const currentGame = physicsGames.find(g => g.id === gameId);
+            const newQuestion = generateVariation(currentGame);
+            
+            // Actualizar contenido
+            gameCard.querySelector('.question').textContent = newQuestion.question;
+            options.forEach((opt, index) => {
+                opt.textContent = newQuestion.options[index];
+                opt.className = 'option';
+                opt.style.pointerEvents = 'auto';
+            });
+            
+            // Actualizar datos del juego
+            physicsGames[gameId - 1] = { ...currentGame, ...newQuestion };
+            
+            // Resetear botones
+            checkBtn.style.display = 'inline-block';
+            checkBtn.disabled = true;
+            nextBtn.style.display = 'none';
+            explanation.style.display = 'none';
+            
+            // Limpiar selección
+            delete gameCard.dataset.selectedOption;
+        }
+
+        function generateVariation(baseGame) {
+            const variations = {
+                1: [
+                    {
+                        question: "Un ciclista viaja a 20 km/h durante 3 horas. ¿Qué distancia recorre?",
+                        options: ["50 km", "60 km", "70 km", "80 km"],
+                        correct: 1,
+                        explanation: "Distancia = Velocidad × Tiempo. 20 km/h × 3 h = 60 km."
+                    },
+                    {
+                        question: "Si recorres 150 km en 3 horas, ¿cuál es tu velocidad promedio?",
+                        options: ["40 km/h", "45 km/h", "50 km/h", "55 km/h"],
+                        correct: 2,
+                        explanation: "Velocidad = Distancia ÷ Tiempo. 150 km ÷ 3 h = 50 km/h."
+                    }
+                ],
+                2: [
+                    {
+                        question: "¿Qué fuerza se necesita para acelerar 5 kg a 8 m/s²?",
+                        options: ["30 N", "35 N", "40 N", "45 N"],
+                        correct: 2,
+                        explanation: "F = ma = 5 kg × 8 m/s² = 40 N."
+                    },
+                    {
+                        question: "Si aplicas 100 N a un objeto de 20 kg, ¿cuál es su aceleración?",
+                        options: ["4 m/s²", "5 m/s²", "6 m/s²", "7 m/s²"],
+                        correct: 1,
+                        explanation: "a = F/m = 100 N ÷ 20 kg = 5 m/s²."
+                    }
+                ]
+            };
+            
+            const gameVariations = variations[baseGame.id];
+            if (gameVariations) {
+                return gameVariations[Math.floor(Math.random() * gameVariations.length)];
+            }
+            return baseGame;
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `${totalCorrect}/${totalAnswered}`;
+        }
+
+        function resetAllGames() {
+            totalCorrect = 0;
+            totalAnswered = 0;
+            updateScore();
+            
+            // Regenerar todas las tarjetas
+            const gamesGrid = document.getElementById('gamesGrid');
+            gamesGrid.innerHTML = physicsGames.map(createGameCard).join('');
+        }
+
+        // Inicializar juegos
+        document.addEventListener('DOMContentLoaded', function() {
+            const gamesGrid = document.getElementById('gamesGrid');
+            gamesGrid.innerHTML = physicsGames.map(createGameCard).join('');
+            updateScore();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98013179d3628ba7',t:'MTc1ODAzNDQwNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
